@@ -1,0 +1,170 @@
+{
+  "name": "Apoorv Chitnis",
+  "initials": "AC",
+  "avatar": "https://github.com/SilentKnight742.png?size=264",
+  "github_user": "SilentKnight742",
+  "contact_url": "mailto:chitnisapoorv@gmail.com",
+
+  "_note_highlights": "Wrap words in ==double equals== to highlight them.",
+  "quote": "I enjoy problems where AI has to work ==inside a real system,== not as an ==isolated demo.==",
+  "quote_by": "~Apoorv.",
+
+  "tagline": "I build AI systems that have to work in the real world",
+  "bio": "Engineer by day, ==storyteller by night.== I like projects where software meets something physical, like ==drones, maps and weather.==",
+  "where": "Applied AI Engineer. Based in Pune, India.",
+  "chips": ["Python", "FastAPI", "LLMs", "RAG", "Agents", "ArduPilot", "Azure"],
+  "links": [
+    {"label": "GitHub", "icon": "github", "url": "https://github.com/SilentKnight742"},
+    {"label": "LinkedIn", "icon": "linkedin", "url": "https://www.linkedin.com/in/apoorvchitnis/"},
+    {"label": "Email", "icon": "mail", "url": "mailto:chitnisapoorv@gmail.com"},
+    {"label": "Resume", "icon": "file", "url": "https://github.com/SilentKnight742/SilentKnight742/blob/main/Apoorv_Chitnis_Resume.pdf"}
+  ],
+
+  "projects": [
+    {
+      "slug": "swarmsearch",
+      "name": "SwarmSearch",
+      "icon": {"glyph": "drones", "bg": "#1f3a5f", "fg": "#ffd166"},
+      "badges": ["Simulation", "Active"],
+      "short": "Simulated drones that ==search an area together== and cover for each other",
+      "kind": "Personal Project · Autonomy · 2026",
+      "lead": "A team of simulated drones splits up a search area, flies it together, and takes over a teammate's unfinished route when one of them fails.",
+      "body": [
+        "Each drone runs on ArduPilot's simulator and reports its live position and status. If one drops out, the others pick up only the part it hadn't covered, instead of starting the search again.",
+        "A browser view shows the drones, their routes and what is happening, with a button to make a drone fail on purpose."
+      ],
+      "highlights": [
+        "Several simulated drones flown at the same time",
+        "Unfinished work is handed to the drones that are still flying",
+        "Safe return and landing whatever stage the mission is at",
+        "Live 3D view in the browser"
+      ],
+      "stack": "Python, FastAPI, WebSockets, MAVLink, ArduPilot SITL, React, Three.js",
+      "links": [{"label": "View code", "url": "https://github.com/SilentKnight742/SwarmSearch"}]
+    },
+    {
+      "slug": "heatshift",
+      "name": "HeatShift",
+      "icon": {"glyph": "sun", "bg": "#ffe3c2", "fg": "#d1495b"},
+      "badges": ["Web App", "Live"],
+      "short": "Moves outdoor work ==away from the hottest hours==",
+      "kind": "Personal Project · Web App · 2026",
+      "lead": "Reorders a day of outdoor work at a large site so fewer people do heavy tasks in the hottest hours, without breaking the rules the schedule has to follow.",
+      "body": [
+        "It scores each task's heat risk from the weather, the location and the kind of work, tries different start times and crews, and picks the plan with the least risky exposure.",
+        "The old and new plans are shown side by side on a map of the site."
+      ],
+      "highlights": [
+        "Heat-risk score for every task",
+        "Schedule changes that keep the site's rules intact",
+        "Risk score checked against 566 real heat-exposure sessions (rank correlation 0.77)"
+      ],
+      "stack": "Python, FastAPI, Next.js, React, Supabase, Leaflet, Vercel",
+      "links": [
+        {"label": "Visit live", "url": "https://heatshift-ai-zeta.vercel.app"},
+        {"label": "View code", "url": "https://github.com/SilentKnight742/heatshift-ai"}
+      ]
+    },
+    {
+      "slug": "subarag",
+      "name": "SubaRAG",
+      "icon": {"glyph": "wave", "bg": "#e7f0ff", "fg": "#3a5ba0"},
+      "badges": ["Voice", "Live"],
+      "short": "Ask by voice in ==English, Hindi or Marathi== and get answers with sources",
+      "kind": "Personal Project · Voice and search · 2026",
+      "lead": "Ask a question by voice or text in English, Hindi or Marathi and get a short answer with the sources it came from.",
+      "body": [
+        "It turns speech into text, finds the most relevant passages, and only then writes an answer. When the sources don't cover a question, it says so instead of making something up.",
+        "Every design choice was measured for speed and accuracy before it went in."
+      ],
+      "highlights": [
+        "Three languages, by voice or typing",
+        "Every answer shows its sources",
+        "Says when it doesn't know"
+      ],
+      "stack": "Python, FastAPI, multilingual embeddings, FAISS, Gemini, React",
+      "links": [
+        {"label": "Visit live", "url": "https://subarag.onrender.com"},
+        {"label": "View code", "url": "https://github.com/SilentKnight742/SubaRAG"}
+      ]
+    },
+    {
+      "slug": "jaldrishti",
+      "name": "JalDrishti",
+      "icon": {"glyph": "drop", "bg": "#d8f3ee", "fg": "#0f766e"},
+      "badges": ["Maps", "Research"],
+      "short": "A ==flood information map== for Assam",
+      "kind": "Personal Project · Maps · 2026",
+      "lead": "Brings river levels, official warnings, rainfall forecasts and satellite flood images for Assam into one map, with a note of where every piece came from.",
+      "body": [
+        "It pulls in river gauge readings, district warnings and rainfall forecasts on a schedule, and processes satellite radar images to show where water has spread.",
+        "It estimates which villages, roads and hospitals could be affected, and labels this as possible, not confirmed, damage. It is a research project, not an official emergency service."
+      ],
+      "highlights": [
+        "Official warnings and river levels on one map",
+        "Satellite flood images processed automatically",
+        "Every layer says where its data came from"
+      ],
+      "stack": "Python, FastAPI, PostgreSQL/PostGIS, Redis, Celery, React, MapLibre, Docker",
+      "links": [{"label": "View code", "url": "https://github.com/SilentKnight742/JalDrishti"}]
+    },
+    {
+      "slug": "videre",
+      "name": "Videre",
+      "icon": {"glyph": "eye", "bg": "#efe6ff", "fg": "#6b46c1"},
+      "badges": ["Agents", "Early"],
+      "short": "Give an AI agent a budget and ==see where every bit goes==",
+      "kind": "Personal Project · Agents · 2026",
+      "lead": "A way to give an AI agent a spending budget and watch where every bit of it goes, task by task.",
+      "body": [
+        "Each task the agent plans only runs while it has money left. A live graph shows every task, call and amount spent, and unused money goes back at the end.",
+        "It uses PayPal's test payments. The foundation is built; the agent and the budget engine come next."
+      ],
+      "highlights": [
+        "Spending limits per task",
+        "Live graph of what the agent does",
+        "Unused money returned when the run ends"
+      ],
+      "stack": "Python, FastAPI, TypeScript, React, PayPal sandbox",
+      "links": [{"label": "View code", "url": "https://github.com/SilentKnight742/videre"}]
+    },
+    {
+      "slug": "conjury",
+      "name": "Conjury",
+      "icon": {"glyph": "nodes", "bg": "#fff1c7", "fg": "#8a5a00"},
+      "badges": ["Agents", "In progress"],
+      "short": "A canvas where a coding agent ==builds only what you approve==",
+      "kind": "Personal Project · Developer tool · 2026",
+      "lead": "A shared canvas where a coding agent maps out a piece of work, like a first contribution to a codebase, and builds only the parts you approve.",
+      "body": [
+        "The agent asks a few questions, proposes an outline, and waits for your go-ahead. Conjury checks everything the agent writes and highlights what needs your attention."
+      ],
+      "highlights": [
+        "Agent proposes, you approve",
+        "Every write is checked",
+        "Works with Claude Code over MCP"
+      ],
+      "stack": "Python, MCP, Claude Code, React, TypeScript",
+      "links": [{"label": "View code", "url": "https://github.com/SilentKnight742/conjury"}]
+    }
+  ],
+
+  "experience": [
+    {"title": "Independent projects", "dates": "Jul 2025 – Present", "line": "Applied AI and autonomy projects · Pune"},
+    {"title": "MSCI", "dates": "Sep 2024 – Jun 2025", "line": "Analyst · Python data validation for a 50M+ record Oracle to Azure Databricks migration"},
+    {"title": "MIT World Peace University", "dates": "2020 – 2024", "line": "B.Tech, Computer Science and Engineering · CGPA 9.1"}
+  ],
+
+  "earlier": [
+    {"title": "Crop monitoring with drones", "meta": "Patent", "text": "A drone that spots problems in mango and cashew orchards with computer vision. Indian Design Patent 404133-001, paper at ICCUBEA, winner at HackMIT-WPU."},
+    {"title": "GeoAI ReImagined", "meta": "NASA Space Apps", "text": "Satellite images and a geospatial foundation model for spotting natural disasters."},
+    {"title": "Social media threat detection", "meta": "NLP", "text": "Compared models for finding toxic and threatening posts, including posts in several languages."}
+  ],
+
+  "extras": [
+    {"title": "Languages", "meta": "Hindi, Marathi, English, German (B2)"},
+    {"title": "Theatre and film", "meta": "Marathi and German stage"},
+    {"title": "Writing and world-building", "meta": "Ongoing"},
+    {"title": "Chess, badminton, Valorant", "meta": "To unwind"}
+  ]
+}
