@@ -1,0 +1,24 @@
+name: portfolio
+
+on:
+  pull_request:
+    paths: ["site/**", "docs/**"]
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-is-current:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild the page
+        run: python3 site/build.py
+      - name: Check docs/index.html matches site/content.json
+        run: git diff --exit-code -- docs/index.html
