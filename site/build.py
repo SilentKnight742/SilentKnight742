@@ -198,7 +198,7 @@ def render(c: dict) -> str:
   </figure>
 
   <section id="projects" aria-label="Projects">
-    {label("Things I've ==built==")}
+    {label("Things I've built")}
     <ul class="rows">
 {rows}
     </ul>
