@@ -129,10 +129,16 @@ def render(c: dict) -> str:
         f'<li><div class="line-head"><span class="line-title">{e(x["title"])}</span><span class="mono small">{e(x["meta"])}</span></div><p>{e(x["text"])}</p></li>'
         for x in c["earlier"]
     )
-    extras = "".join(
-        f'<li><div class="line-head"><span class="line-title">{e(x["title"])}</span><span class="mono small">{e(x["meta"])}</span></div></li>'
-        for x in c["extras"]
-    )
+    def extra(x):
+        # Optional "handle": shown after the title, linked when "url" is set.
+        handle = ""
+        if x.get("handle"):
+            h = e(x["handle"])
+            handle = f' <a href="{e(x["url"])}" rel="noopener" target="_blank">{h}</a>' if x.get("url") else f" {h}"
+        meta = f'<span class="mono small">{e(x["meta"])}</span>' if x.get("meta") else ""
+        return f'<li><div class="line-head"><span class="line-title">{e(x["title"])}{handle}</span>{meta}</div></li>'
+
+    extras = "".join(extra(x) for x in c["extras"])
     user = e(c["github_user"])
     title = f'{e(c["name"])}'
     desc = e(re.sub(r"==", "", c["tagline"]))
