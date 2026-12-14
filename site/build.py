@@ -173,7 +173,6 @@ def render(c: dict) -> str:
 </header>
 
 <main class="sheet" id="info">
-  <div class="grip" aria-hidden="true"></div>
   <section class="profile">
     <div class="avatar">
       <span>{e(c["initials"])}</span>

@@ -1,5 +1,5 @@
 /* Portfolio of Apoorv Chitnis.
-   Full-screen green-squares hero on warm paper, a white sheet that rises over it, project rows
+   Full-screen green-squares hero that fades into the white sheet below it, project rows
    that open into their own pages. Highlight colour: --mark. */
 
 :root {
@@ -106,7 +106,12 @@ mark {
   color-scheme: dark;
 }
 .hero-inner { position: relative; width: 100%; max-width: 44rem; }
-.hero-canvas { position: absolute; inset: 0; display: block; }
+.hero-canvas {
+  position: absolute; inset: 0; display: block;
+  /* The squares dim out towards the bottom, then the sheet below fades up from black. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
 .hero .btn.dark { background: #5cf084; color: #03140a; }
 .hero .btn.light { background: rgba(3, 6, 4, 0.6); color: #cfe9d6; border-color: #1a6a35; }
 .hero .scroll { z-index: 1; color: #6f9a7b; }
@@ -134,12 +139,10 @@ mark {
 
 .sheet {
   position: relative;
-  background: var(--sheet);
-  border-radius: 28px 28px 0 0;
-  padding: 1.25rem 1.25rem 4rem;
-  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.06);
+  /* No hard edge under the opening: black fades into the sheet colour. */
+  background: linear-gradient(to bottom, #030604 0, var(--sheet) 10rem);
+  padding: 10rem 1.25rem 4rem;
 }
-.grip { width: 56px; height: 5px; border-radius: 5px; background: var(--line); margin: 0 auto 2.5rem; }
 .sheet > * { max-width: var(--col); margin-left: auto; margin-right: auto; }
 
 .profile {
