@@ -50,44 +50,6 @@ as an isolated model demo.
 
 # Featured Work
 
-## HeatShift
-
-### Heat-aware operational planning and optimization
-
-[Live Product](https://heatshift-ai-zeta.vercel.app) ·
-[API](https://heatshift-ai-api.vercel.app) ·
-[Repository](https://github.com/SilentKnight742/heatshift-ai)
-
-HeatShift models one day of operations at a large outdoor site and restructures
-the work schedule to reduce heat exposure while preserving operational constraints.
-
-It combines environmental conditions, site-specific risk factors, simulated
-crews and workloads, and constrained scheduling into a decision-support system.
-
-**What it does**
-
-- Generates large fictional daily operations consisting of crews, jobs, workloads,
-  PPE, acclimatization, mobility, and scheduling constraints.
-- Combines environmental conditions with spatial and operational factors to
-  calculate task-level heat-risk scores.
-- Runs a deterministic optimizer over candidate start times and eligible crews.
-- Minimizes high-risk worker exposure while preserving hard operational constraints.
-- Compares the original and proposed schedules through an interactive site map.
-- Reports exposure, disruption, retained work, residual risk, and constraint validity.
-
-**Validation**
-
-The HeatShift screening score was separately evaluated against **566 controlled
-human-exposure sessions** from the public HEAT-SHIELD dataset, showing a
-**0.7718 Spearman rank correlation** with measured one-hour physical-work-capacity loss.
-
-**Stack**
-
-`Python` · `FastAPI` · `Next.js` · `React` · `Supabase` · `Leaflet` ·
-`Optimization` · `Simulation` · `Vercel`
-
----
-
 ## SwarmSearch
 
 ### Fault-tolerant cooperative multi-UAV search and recovery
@@ -133,6 +95,8 @@ Researching latency-aware RAG architectures built around **avoiding unnecessary
 retrieval work** — speculative retrieval from stable partial speech, adaptive
 retrieval depth, conditional reranking, context compression, and caching.
 
+> **Status:** work in progress
+
 ### OrcaTrace
 Exploring **agentic investigation and graph-based reasoning** for complex,
 multi-source investigative workflows.
@@ -140,6 +104,8 @@ multi-source investigative workflows.
 ### JalDrishti
 Developing disaster-intelligence workflows around **Earth observation,
 geospatial processing, infrastructure exposure, and operational impact analysis**.
+
+> **Status:** work in progress
 
 ### AI Systems Lab
 Ongoing experiments around:
