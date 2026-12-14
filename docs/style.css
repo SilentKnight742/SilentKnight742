@@ -97,27 +97,19 @@ mark {
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
-  display: grid; place-items: center;
+  display: grid; place-items: end center;
   padding: 6rem 1.25rem 5rem;
   text-align: center;
-  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--paper) 40%, #fff) 0%, var(--paper) 70%);
-}
-@media (prefers-color-scheme: dark) {
-  .hero { background: radial-gradient(ellipse at 50% 40%, #221f16 0%, var(--paper) 70%); }
+  overflow: hidden;
+  /* Green on black in every colour scheme; the squares are drawn by docs/hero.js. */
+  background: #030604;
+  color-scheme: dark;
 }
 .hero-inner { position: relative; width: 100%; max-width: 44rem; }
-/* Full-screen squares that gather into pictures (docs/hero.js). Decorative. */
-.hero {
-  --g0: color-mix(in srgb, var(--ink) 6%, transparent);
-  --g1: #9be9a8; --g2: #40c463; --g3: #30a14e; --g4: #216e39;
-  place-items: end center;
-  overflow: hidden;
-}
-@media (prefers-color-scheme: dark) {
-  .hero { --g1: #0e4429; --g2: #006d32; --g3: #26a641; --g4: #39d353; }
-}
 .hero-canvas { position: absolute; inset: 0; display: block; }
-.scroll { z-index: 1; }
+.hero .btn.dark { background: #5cf084; color: #03140a; }
+.hero .btn.light { background: rgba(3, 6, 4, 0.6); color: #cfe9d6; border-color: #1a6a35; }
+.hero .scroll { z-index: 1; color: #6f9a7b; }
 .scroll {
   position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
   font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em;
