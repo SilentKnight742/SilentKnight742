@@ -191,14 +191,7 @@ mark {
 }
 .icon-btn:hover { background: var(--line); }
 
-.graph {
-  margin-top: 0; margin-bottom: 0;
-  padding: 1.25rem 1.25rem 1rem;
-  background: var(--soft);
-  border-radius: 22px;
-}
-.graph img { width: 100%; height: auto; display: block; }
-.graph figcaption { margin-top: 0.75rem; }
+.sheet > section:first-child { margin-top: 0; }
 
 section { margin-top: 4.5rem; }
 .label {

@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "site" / "content.json"
 OUTPUT = ROOT / "docs" / "index.html"
 
-CHART_COLOUR = "e0a100"  # contribution graph colour (hex, no #)
 
 
 def e(text: str) -> str:
@@ -139,7 +138,6 @@ def render(c: dict) -> str:
         return f'<li><div class="line-head"><span class="line-title">{e(x["title"])}{handle}</span>{meta}</div></li>'
 
     extras = "".join(extra(x) for x in c["extras"])
-    user = e(c["github_user"])
     title = f'{e(c["name"])}'
     desc = e(re.sub(r"==", "", c["tagline"]))
 
@@ -184,11 +182,6 @@ def render(c: dict) -> str:
 </header>
 
 <main class="sheet" id="info">
-  <figure class="graph">
-    <img src="https://ghchart.rshah.org/{CHART_COLOUR}/{user}" alt="GitHub contributions in the last year" loading="lazy" onerror="this.closest('figure').remove()">
-    <figcaption class="mono small">GitHub contributions in the last year</figcaption>
-  </figure>
-
   <section id="projects" aria-label="Projects">
     {label("Things I've built")}
     <ul class="rows">
