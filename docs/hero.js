@@ -1,11 +1,12 @@
-/* Opening animation, in a green-on-black style: small rounded squares, like
-   a contribution graph, cover the whole screen. They slowly gather into a
-   picture, hold it, scatter, then gather into the next one, in a loop.
-   Decorative only.
+/* Opening animation, green on black: a group of rounded squares in the middle
+   of the screen, in the style of a contribution graph, slowly rearranges
+   itself from one picture into the next, in a loop. Decorative only.
 
    Each picture is drawn with simple geometry in its own box (w units wide,
-   h tall) and sampled onto the grid, so it stays sharp on any screen.
-   A picture returns, for a point (x, y), 0 for empty or a brightness 2-4. */
+   h tall). It is sampled finely inside every grid cell, so a square can be
+   partly filled from the side the picture covers. That keeps edges and
+   curves clean even with big squares. A picture returns, for a point (x, y),
+   0 for empty or a brightness 2-4. The loop runs in the order of SHAPES. */
 (function () {
   "use strict";
 
@@ -37,72 +38,65 @@
 
   // ------------------------------------------------------------ pictures
   var SHAPES = [
-    { name: "rocket", w: 18, h: 32, at: function (x, y) {
-        var half = y < 10 ? 3.6 * Math.sqrt(Math.max(0, (y - 1) / 9)) : 3.6;
-        if (inCircle(x, y, 9, 12.5, 1.7)) return inCircle(x, y, 9, 12.5, 0.8) ? 2 : 0;
-        if (y >= 1 && y <= 23 && Math.abs(x - 9) <= half) return y > 19.5 && y < 20.5 ? 2 : 4;
-        if (inPoly(x, y, [[5.4, 16], [5.4, 23], [1, 26.5], [1, 21]])) return 3;
-        if (inPoly(x, y, [[12.6, 16], [12.6, 23], [17, 26.5], [17, 21]])) return 3;
-        if (inRect(x, y, 6.6, 23, 11.4, 24.6)) return 2;
-        if (inPoly(x, y, [[7.8, 24.6], [10.2, 24.6], [9, 28.4]])) return 4;
-        if (inPoly(x, y, [[6.6, 24.6], [11.4, 24.6], [9, 31]])) return 2;
-        return 0;
-      } },
-    { name: "controller", w: 34, h: 21, at: function (x, y) {
-        var body = inRound(x, y, 4, 2, 30, 14, 5) ||
-                   inEllipse(x, y, 8.5, 13, 5, 7) || inEllipse(x, y, 25.5, 13, 5, 7);
-        if (!body) return 0;
-        if (inRect(x, y, 9.3, 5.3, 11.1, 10.7) || inRect(x, y, 7.5, 7.1, 12.9, 8.9)) return 0; // d-pad
-        if (inCircle(x, y, 24.2, 5.7, 1) || inCircle(x, y, 24.2, 10.3, 1) ||
-            inCircle(x, y, 21.9, 8, 1) || inCircle(x, y, 26.5, 8, 1)) return 0;         // buttons
-        if (inCircle(x, y, 13.5, 13, 2.3)) return inCircle(x, y, 13.5, 13, 1.3) ? 3 : 0;
-        if (inCircle(x, y, 20.5, 13, 2.3)) return inCircle(x, y, 20.5, 13, 1.3) ? 3 : 0;
-        if (inRect(x, y, 14.3, 7.2, 15.9, 8.4) || inRect(x, y, 18.1, 7.2, 19.7, 8.4)) return 2;
-        return 4;
-      } },
     { name: "pc", w: 32, h: 29, at: function (x, y) {
-        if (inRound(x, y, 1, 1, 31, 20, 1.2)) {
-          if (!inRect(x, y, 3, 3, 29, 18)) return 4;
-          var lines = [[5, 15], [7, 20], [7, 13], [5, 18], [9, 22], [5, 11]]; // code on screen
+        if (inRound(x, y, 1, 1, 31, 20, 1.4)) {
+          if (!inRect(x, y, 3.2, 3.2, 28.8, 17.8)) return 4;
+          var lines = [[5.5, 11], [7.5, 14], [7.5, 9], [5.5, 6]]; // code on the screen
           for (var i = 0; i < lines.length; i++) {
-            var ly = 4.6 + i * 2.15;
-            if (y >= ly && y <= ly + 1 && x >= lines[i][0] && x <= lines[i][0] + lines[i][1] - 5) return 4;
+            var ly = 5.4 + i * 3;
+            if (y >= ly && y <= ly + 1.4 && x >= lines[i][0] && x <= lines[i][0] + lines[i][1]) return 4;
           }
-          if (inRect(x, y, 5, 4.6 + 6 * 2.15, 6, 5.6 + 6 * 2.15)) return 4; // cursor
           return 2;
         }
-        if (inRect(x, y, 14, 20, 18, 22.5)) return 3;
-        if (inRound(x, y, 10, 22.5, 22, 23.8, 0.6)) return 3;
-        if (inRound(x, y, 2, 25, 30, 28.6, 0.8)) {
-          var kx = (x - 3) % 2.4, ky = y - 25.6;
-          if (x > 3 && x < 29 && ky > 0 && ky < 2.4 && kx > 1.6) return 2;
-          return 3;
-        }
+        if (inRect(x, y, 14, 20, 18, 23)) return 3;
+        if (inRound(x, y, 9.5, 22.6, 22.5, 24.2, 0.8)) return 3;
+        if (inRound(x, y, 2, 25.4, 30, 28.8, 0.9)) return 3;
         return 0;
       } },
     { name: "drone", w: 34, h: 28, at: function (x, y) {
-        var motors = [[7, 6], [27, 6], [7, 22], [27, 22]], i;
+        var motors = [[6, 5.5], [28, 5.5], [6, 22.5], [28, 22.5]], i;
         for (i = 0; i < 4; i++) {
           var m = motors[i];
-          if (!inCircle(x, y, m[0], m[1], 5.6)) continue;
-          if (inCircle(x, y, m[0], m[1], 1.6)) return 4;                                   // motor
-          if (nearSegment(x, y, m[0] - 4.8, m[1] - 1.3, m[0] + 4.8, m[1] + 1.3, 1.3)) return 4; // blade
-          return inCircle(x, y, m[0], m[1], 4.8) ? 2 : 3;                                  // spinning disc
+          if (!inCircle(x, y, m[0], m[1], 5.3)) continue;
+          if (inCircle(x, y, m[0], m[1], 1.6)) return 4;                                     // motor
+          if (nearSegment(x, y, m[0] - 4.6, m[1] - 1.3, m[0] + 4.6, m[1] + 1.3, 1.4)) return 4;  // blade
+          return inCircle(x, y, m[0], m[1], 4.5) ? 2 : 3;                                    // spinning disc
         }
-        if (inRound(x, y, 12.5, 9.5, 21.5, 18.5, 2)) {
-          if (inCircle(x, y, 17, 14, 1.5)) return inCircle(x, y, 17, 14, 0.7) ? 3 : 0;
+        if (inRound(x, y, 13, 10, 21, 18, 2)) {
+          if (inCircle(x, y, 17, 14, 1.5)) return 2;                                          // camera
           return 4;
         }
-        for (i = 0; i < 4; i++) if (nearSegment(x, y, 17, 14, motors[i][0], motors[i][1], 1.6)) return 4;
+        for (i = 0; i < 4; i++) if (nearSegment(x, y, 17, 14, motors[i][0], motors[i][1], 2)) return 3; // arms
         return 0;
+      } },
+    { name: "rocket", w: 20, h: 32, at: function (x, y) {
+        var half = y < 11 ? 4 * Math.sqrt(Math.max(0, (y - 1) / 10)) : 4;
+        if (inCircle(x, y, 10, 13, 1.9)) return 2;                                            // window
+        if (y >= 1 && y <= 23 && Math.abs(x - 10) <= half) return 4;
+        if (inPoly(x, y, [[6, 15.5], [6, 23], [1.5, 26.5], [1.5, 20.5]])) return 3;           // fins
+        if (inPoly(x, y, [[14, 15.5], [14, 23], [18.5, 26.5], [18.5, 20.5]])) return 3;
+        if (inRect(x, y, 7.3, 23, 12.7, 24.8)) return 3;                                      // nozzle
+        if (inPoly(x, y, [[8.6, 24.8], [11.4, 24.8], [10, 29]])) return 4;                    // flame
+        if (inPoly(x, y, [[7.3, 24.8], [12.7, 24.8], [10, 31.5]])) return 2;
+        return 0;
+      } },
+    { name: "controller", w: 34, h: 22, at: function (x, y) {
+        var body = inRound(x, y, 1, 1.5, 33, 14, 5.5) ||
+                   inEllipse(x, y, 6.8, 13.5, 5.6, 7.8) || inEllipse(x, y, 27.2, 13.5, 5.6, 7.8);
+        if (!body) return 0;
+        if (inRect(x, y, 8.4, 3.6, 11.2, 11.2) || inRect(x, y, 6, 6, 13.6, 8.8)) return 2;     // d-pad
+        if (inCircle(x, y, 24.4, 4.3, 1.35) || inCircle(x, y, 24.4, 10.5, 1.35) ||
+            inCircle(x, y, 21.3, 7.4, 1.35) || inCircle(x, y, 27.5, 7.4, 1.35)) return 2;        // buttons
+        if (inCircle(x, y, 13.2, 14.6, 2.3) || inCircle(x, y, 20.8, 14.6, 2.3)) return 2;     // sticks
+        return 4;
       } }
   ];
 
   // ------------------------------------------------------------ settings
-  var GATHER = 2800, HOLD = 3400, SCATTER = 2400, REST = 900;
-  var CYCLE = GATHER + HOLD + SCATTER + REST;
+  var HOLD = 4200, MORPH = 3200;                // milliseconds
+  var SAMPLES = 6;                              // per side of a square, to measure how much is filled
   // Black and green. Index = brightness; 0 is the empty grid.
-  var GREENS = ["#0b140e", "#0f2e19", "#1a6a35", "#2bb052", "#5cf084"];
+  var GREENS = [[11, 20, 14], [15, 46, 25], [26, 106, 53], [43, 176, 82], [92, 240, 132]];
 
   var canvas = document.querySelector(".hero-canvas");
   if (!canvas || !canvas.getContext) return;
@@ -110,49 +104,96 @@
   var ctx = canvas.getContext("2d");
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  var W, H, dpr, pitch, size, cols, rows, ox, oy;
-  var particles = [], bg = null, sprites = [], shapeBox = null;
-  var shapeIndex = 0, cycleStart = 0, running = false, visible = true, raf = 0;
+  var W, H, dpr, pitch, size, cols, rows, ox, oy, bg = null;
+  var pictures = [], moves = [], squares = [], index = 0, start0 = 0, running = false, visible = true, raf = 0;
 
-  function rand(n) { return Math.floor(Math.random() * n); }
-  function randomCell() { return [rand(cols), rand(rows)]; }
-
-  function rounded(c, x, y, s, r) {
+  function roundRect(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
     c.beginPath();
     c.moveTo(x + r, y);
-    c.arcTo(x + s, y, x + s, y + s, r); c.arcTo(x + s, y + s, x, y + s, r);
-    c.arcTo(x, y + s, x, y, r); c.arcTo(x, y, x + s, y, r);
+    c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r);
     c.closePath(); c.fill();
   }
 
-  function makeSprites() {
-    var px = Math.max(2, Math.round(size * dpr));
-    sprites = GREENS.map(function (colour) {
-      var s = document.createElement("canvas");
-      s.width = s.height = px;
-      var c = s.getContext("2d");
-      c.fillStyle = colour;
-      rounded(c, 0, 0, px, px * 0.28);
-      return s;
-    });
-  }
-
-  // Sample a picture onto the grid: a list of [col, row, brightness].
-  function cellsFor(shape) {
-    var k = Math.min(cols * 0.6 / shape.w, rows * 0.5 / shape.h);
-    var nc = Math.round(shape.w * k), nr = Math.round(shape.h * k);
+  // Sample a picture onto the grid. Each filled cell gets a rectangle inside
+  // its square (full, or partly filled from the covered side) and a brightness.
+  function render(shape) {
+    var areaC = Math.floor(cols * 0.86), areaR = Math.floor(rows * 0.52);
+    var k = Math.min(areaC / shape.w, areaR / shape.h);
+    var nc = Math.ceil(shape.w * k), nr = Math.ceil(shape.h * k);
     var left = Math.floor((cols - nc) / 2), top = Math.floor(rows * 0.42 - nr / 2);
-    var out = [];
+    var out = [], n = SAMPLES * SAMPLES;
     for (var r = 0; r < nr; r++)
       for (var c = 0; c < nc; c++) {
-        var lvl = shape.at((c + 0.5) / k, (r + 0.5) / k);
-        if (lvl) out.push([left + c, top + r, lvl]);
+        var hit = 0, sx = 0, sy = 0, lv = [0, 0, 0, 0, 0];
+        for (var j = 0; j < SAMPLES; j++)
+          for (var i = 0; i < SAMPLES; i++) {
+            var u = (i + 0.5) / SAMPLES, v = (j + 0.5) / SAMPLES;
+            var l = shape.at((c + u) / k, (r + v) / k);
+            if (l) { hit++; sx += u - 0.5; sy += v - 0.5; lv[l]++; }
+          }
+        var cover = hit / n;
+        if (cover < 0.12) continue;
+        var level = lv[4] >= lv[3] && lv[4] >= lv[2] ? 4 : lv[3] >= lv[2] ? 3 : 2;
+        // Partly filled: fill from the side the picture covers.
+        var x0 = 0, y0 = 0, w = 1, h = 1;
+        if (cover < 0.88) {
+          var dx = sx / hit, dy = sy / hit;
+          var amount = Math.max(0.3, Math.sqrt(cover) * 0.5 + cover * 0.5);
+          if (Math.abs(dx) > 0.06 && Math.abs(dy) > 0.06 && cover < 0.6) {
+            w = h = Math.max(0.35, Math.sqrt(cover) * 1.05);           // a corner
+            x0 = dx > 0 ? 1 - w : 0; y0 = dy > 0 ? 1 - h : 0;
+          } else if (Math.abs(dx) >= Math.abs(dy)) {
+            w = amount; x0 = dx > 0 ? 1 - w : 0;
+          } else {
+            h = amount; y0 = dy > 0 ? 1 - h : 0;
+          }
+        }
+        out.push({ col: left + c, row: top + r, x0: x0, y0: y0, w: w, h: h, level: level });
       }
-    for (var i = out.length - 1; i > 0; i--) { // so squares come from all over
-      var j = rand(i + 1), t = out[i]; out[i] = out[j]; out[j] = t;
-    }
-    out.box = [left + nc / 2, top + nr / 2, Math.max(nc, nr)];
+    out.sort(function (a, b) { return a.row - b.row || a.col - b.col; });
     return out;
+  }
+
+  // Pair each square of one picture with a nearby square of the next, so the
+  // group rearranges itself with short moves. Where one picture has more
+  // squares, the spare ones split off from, or join into, their nearest square.
+  function plan(a, b) {
+    var list = [], usedA = new Array(a.length), i, j, best, bestD, d;
+    var order = b.map(function (_, i) { return i; });
+    // Settle the outside of the next picture first; its middle is easiest to reach.
+    var cx = 0, cy = 0;
+    b.forEach(function (q) { cx += q.col; cy += q.row; });
+    cx /= b.length; cy /= b.length;
+    order.sort(function (p, q) {
+      return (Math.hypot(b[q].col - cx, b[q].row - cy)) - (Math.hypot(b[p].col - cx, b[p].row - cy));
+    });
+    var leftB = [];
+    for (var n = 0; n < order.length; n++) {
+      var q = b[order[n]]; best = -1; bestD = Infinity;
+      for (j = 0; j < a.length; j++) {
+        if (usedA[j]) continue;
+        d = (a[j].col - q.col) * (a[j].col - q.col) + (a[j].row - q.row) * (a[j].row - q.row);
+        if (d < bestD) { bestD = d; best = j; }
+      }
+      if (best < 0) { leftB.push(q); continue; }
+      usedA[best] = true;
+      list.push({ from: a[best], to: q });
+    }
+    function nearest(p, pool) {
+      var bi = 0, bd = Infinity;
+      for (var k = 0; k < pool.length; k++) {
+        var e = (pool[k].col - p.col) * (pool[k].col - p.col) + (pool[k].row - p.row) * (pool[k].row - p.row);
+        if (e < bd) { bd = e; bi = k; }
+      }
+      return pool[bi];
+    }
+    leftB.forEach(function (q) { list.push({ from: nearest(q, a), to: q }); });
+    for (i = 0; i < a.length; i++) if (!usedA[i]) list.push({ from: a[i], to: nearest(a[i], b) });
+    var span = Math.max(1, cols);
+    list.forEach(function (s) { s.lag = 0.3 * (s.to.col + s.from.col) / (2 * span) + Math.random() * 0.05; });
+    return list;
   }
 
   function setup() {
@@ -162,23 +203,14 @@
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    pitch = Math.max(6, Math.min(10, Math.min(W, H) / 70));
-    size = pitch * 0.78;
+    pitch = Math.max(13, Math.min(22, Math.min(W, H) / 36));
+    size = pitch * 0.84;
     cols = Math.floor(W / pitch); rows = Math.floor(H / pitch);
     ox = (W - cols * pitch) / 2; oy = (H - rows * pitch) / 2;
-    makeSprites();
     drawBackground();
-
-    var most = 0;
-    SHAPES.forEach(function (s) { most = Math.max(most, cellsFor(s).length); });
-    var count = most + Math.round(cols * rows * 0.015);
-    particles = [];
-    for (var i = 0; i < count; i++) {
-      var home = randomCell();
-      particles.push({ x: home[0], y: home[1], from: home, to: home, home: home, k: 0,
-                       lag: Math.random() * 0.45, dim: Math.random() < 0.25 ? 2 : 1, lvl: 0 });
-    }
-    planShape(shapeIndex);
+    pictures = SHAPES.map(render);
+    moves = pictures.map(function (p, i) { return plan(p, pictures[(i + 1) % pictures.length]); });
+    squares = plan(pictures[index], pictures[index]);
   }
 
   function drawBackground() {
@@ -187,94 +219,65 @@
     var b = bg.getContext("2d");
     b.setTransform(dpr, 0, 0, dpr, 0, 0);
     b.fillStyle = "#030604"; b.fillRect(0, 0, W, H);
+    b.fillStyle = "rgb(" + GREENS[0].join(",") + ")";
     for (var r = 0; r < rows; r++)
       for (var c = 0; c < cols; c++)
-        b.drawImage(sprites[0], ox + c * pitch, oy + r * pitch, size, size);
-  }
-
-  function planShape(i) {
-    shapeIndex = i % SHAPES.length;
-    var targets = cellsFor(SHAPES[shapeIndex]);
-    shapeBox = targets.box;
-    particles.forEach(function (p, k) {
-      p.from = [p.x, p.y];
-      if (k < targets.length) { p.to = targets[k]; p.lvl = targets[k][2]; }
-      else { p.to = randomCell(); p.lvl = 0; }
-      p.home = randomCell();
-    });
+        roundRect(b, ox + c * pitch, oy + r * pitch, size, size, size * 0.26);
+    var cy = oy + rows * 0.42 * pitch;
+    var g = b.createRadialGradient(W / 2, cy, Math.min(W, H) * 0.25, W / 2, cy, Math.max(W, H) * 0.75);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.85)");
+    b.fillStyle = g; b.fillRect(0, 0, W, H);
+    // A soft green light behind the group.
+    var l = b.createRadialGradient(W / 2, cy, 0, W / 2, cy, rows * 0.45 * pitch);
+    l.addColorStop(0, "rgba(60, 220, 110, 0.10)"); l.addColorStop(1, "rgba(60, 220, 110, 0)");
+    b.fillStyle = l; b.fillRect(0, 0, W, H);
   }
 
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  function move(p, from, to, t) {
-    var k = ease(Math.max(0, Math.min(1, (t - p.lag) / (1 - p.lag))));
-    p.x = from[0] + (to[0] - from[0]) * k;
-    p.y = from[1] + (to[1] - from[1]) * k;
-    return k;
+  function mix(a, b, t) { return a + (b - a) * t; }
+
+  function box(s) { // a cell's filled rectangle, in pixels
+    var gap = pitch - size;
+    return [ox + (s.col + s.x0) * pitch, oy + (s.row + s.y0) * pitch,
+            Math.max(1, s.w * pitch - gap), Math.max(1, s.h * pitch - gap)];
   }
 
-  // A soft green light behind the picture, and a dark edge round the screen.
-  function drawLight(amount) {
-    if (amount < 0.01 || !shapeBox) return;
-    var cx = ox + shapeBox[0] * pitch, cy = oy + shapeBox[1] * pitch, r = shapeBox[2] * pitch;
-    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, "rgba(60, 220, 110," + (0.13 * amount).toFixed(3) + ")");
-    g.addColorStop(1, "rgba(60, 220, 110, 0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  }
-  function drawVignette() {
-    var g = ctx.createRadialGradient(W / 2, H * 0.42, Math.min(W, H) * 0.3, W / 2, H * 0.42, Math.max(W, H) * 0.75);
-    g.addColorStop(0, "rgba(0,0,0,0)");
-    g.addColorStop(1, "rgba(0,0,0,0.85)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  }
-
-  function draw(phase, t) {
+  function draw(t) { // t: 0 = this picture, 1 = the next one
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(bg, 0, 0, W, H);
-    drawLight(phase === 0 ? ease(t) : phase === 1 ? 1 : phase === 2 ? 1 - ease(t) : 0);
-    for (var i = 0; i < particles.length; i++) {
-      var p = particles[i], level;
-      if (!p.lvl) level = p.dim;
-      else if (phase === 1 || p.k > 0.85) level = p.lvl;
-      else level = Math.min(p.lvl, 2);
-      ctx.drawImage(sprites[level], ox + p.x * pitch, oy + p.y * pitch, size, size);
+    for (var i = 0; i < squares.length; i++) {
+      var s = squares[i];
+      var k = ease(Math.max(0, Math.min(1, (t - s.lag) / 0.65)));
+      var ra = box(s.from), rb = box(s.to), ca = GREENS[s.from.level], cb = GREENS[s.to.level];
+      ctx.fillStyle = "rgb(" + Math.round(mix(ca[0], cb[0], k)) + "," +
+        Math.round(mix(ca[1], cb[1], k)) + "," + Math.round(mix(ca[2], cb[2], k)) + ")";
+      roundRect(ctx, mix(ra[0], rb[0], k), mix(ra[1], rb[1], k),
+                mix(ra[2], rb[2], k), mix(ra[3], rb[3], k), size * 0.26);
     }
-    drawVignette();
   }
 
   function frame(now) {
-    if (!cycleStart) cycleStart = now;
-    var t = now - cycleStart;
-    if (t >= CYCLE) { cycleStart = now; t = 0; planShape(shapeIndex + 1); }
-    var phase, local = 0, i, p;
-    if (t < GATHER) {
-      phase = 0; local = t / GATHER;
-      for (i = 0; i < particles.length; i++) { p = particles[i]; p.k = move(p, p.from, p.to, local); }
-    } else if (t < GATHER + HOLD) {
-      phase = 1;
-      for (i = 0; i < particles.length; i++) { p = particles[i]; p.x = p.to[0]; p.y = p.to[1]; p.k = 1; }
-    } else if (t < GATHER + HOLD + SCATTER) {
-      phase = 2; local = (t - GATHER - HOLD) / SCATTER;
-      for (i = 0; i < particles.length; i++) { p = particles[i]; p.k = 1 - move(p, p.to, p.home, local); }
-    } else {
-      phase = 3;
-      for (i = 0; i < particles.length; i++) { p = particles[i]; p.x = p.home[0]; p.y = p.home[1]; p.k = 0; }
+    if (!start0) start0 = now;
+    var t = now - start0;
+    if (t >= HOLD + MORPH) {
+      start0 = now; t = 0;
+      index = (index + 1) % pictures.length;
+      squares = plan(pictures[index], pictures[index]);
     }
-    draw(phase, local);
+    if (t < HOLD) {
+      draw(1);
+    } else {
+      squares = moves[index];
+      draw((t - HOLD) / MORPH);
+    }
     raf = running ? requestAnimationFrame(frame) : 0;
   }
 
-  function showStill() {
-    running = false; cancelAnimationFrame(raf);
-    particles.forEach(function (p) { p.x = p.to[0]; p.y = p.to[1]; p.k = 1; });
-    draw(1, 0);
-  }
-
-  function start() {
-    if (still.matches) { showStill(); return; }
+  function begin() {
+    if (still.matches) { stop(); squares = plan(pictures[index], pictures[index]); draw(1); return; }
     if (running || !visible || document.hidden) return;
-    running = true; cycleStart = 0;
-    particles.forEach(function (p) { p.from = [p.x, p.y]; });
+    running = true; start0 = 0;
+    squares = plan(pictures[index], pictures[index]);
     raf = requestAnimationFrame(frame);
   }
   function stop() { running = false; cancelAnimationFrame(raf); }
@@ -284,17 +287,17 @@
     // Phones resize the page when the address bar hides; ignore small height changes.
     if (Math.abs(hero.clientWidth - lastW) < 2 && Math.abs(hero.clientHeight - H) < 120) return;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { stop(); setup(); lastW = W; start(); }, 200);
+    resizeTimer = setTimeout(function () { stop(); setup(); lastW = W; begin(); }, 200);
   });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else begin(); });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
-      if (visible) start(); else stop();
+      if (visible) begin(); else stop();
     }).observe(hero);
   }
-  if (still.addEventListener) still.addEventListener("change", function () { stop(); start(); });
+  if (still.addEventListener) still.addEventListener("change", function () { stop(); begin(); });
 
   setup(); lastW = W;
-  start();
+  begin();
 })();
