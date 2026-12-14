@@ -23,7 +23,7 @@ To add a project, copy one entry in the `projects` list, give it a new `slug`,
 and pick an icon `glyph` from the list in `site/build.py`.
 
 The opening is `docs/hero.js`: a group of rounded green squares on black, in the
-style of a contribution graph (not real data), that slowly rearranges itself into
+style of a contribution graph (not real data), that rearranges itself, sliding along the grid lines, into
 a PC, a drone, a rocket and a game controller, in that order, in a loop. Each
 picture in `SHAPES` is drawn with simple geometry; squares on an edge are partly
 filled, so the pictures stay clean with big squares at any screen size.

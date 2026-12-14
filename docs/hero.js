@@ -1,6 +1,7 @@
 /* Opening animation, green on black: a group of rounded squares in the middle
-   of the screen, in the style of a contribution graph, slowly rearranges
-   itself from one picture into the next, in a loop. Decorative only.
+   of the screen, in the style of a contribution graph, rearranges itself,
+   sliding along the grid lines, from one picture into the next, in a loop.
+   Decorative only.
 
    Each picture is drawn with simple geometry in its own box (w units wide,
    h tall). It is sampled finely inside every grid cell, so a square can be
@@ -93,7 +94,7 @@
   ];
 
   // ------------------------------------------------------------ settings
-  var HOLD = 4200, MORPH = 3200;                // milliseconds
+  var HOLD = 3000, MORPH = 2400;                // milliseconds
   var SAMPLES = 6;                              // per side of a square, to measure how much is filled
   // Black and green. Index = brightness; 0 is the empty grid.
   var GREENS = [[11, 20, 14], [15, 46, 25], [26, 106, 53], [43, 176, 82], [92, 240, 132]];
@@ -157,7 +158,7 @@
   }
 
   // Pair each square of one picture with a nearby square of the next, so the
-  // group rearranges itself with short moves. Where one picture has more
+  // group rearranges itself with short moves along the grid lines. Where one picture has more
   // squares, the spare ones split off from, or join into, their nearest square.
   function plan(a, b) {
     var list = [], usedA = new Array(a.length), i, j, best, bestD, d;
@@ -247,11 +248,15 @@
     ctx.drawImage(bg, 0, 0, W, H);
     for (var i = 0; i < squares.length; i++) {
       var s = squares[i];
-      var k = ease(Math.max(0, Math.min(1, (t - s.lag) / 0.65)));
+      var u = Math.max(0, Math.min(1, (t - s.lag) / 0.65)), k = ease(u);
       var ra = box(s.from), rb = box(s.to), ca = GREENS[s.from.level], cb = GREENS[s.to.level];
+      // Slide along the grid: sideways first, then up or down.
+      var sideways = s.from.col !== s.to.col, upDown = s.from.row !== s.to.row;
+      var kx = !upDown ? k : ease(Math.min(1, u * 2));
+      var ky = !sideways ? k : ease(Math.max(0, u * 2 - 1));
       ctx.fillStyle = "rgb(" + Math.round(mix(ca[0], cb[0], k)) + "," +
         Math.round(mix(ca[1], cb[1], k)) + "," + Math.round(mix(ca[2], cb[2], k)) + ")";
-      roundRect(ctx, mix(ra[0], rb[0], k), mix(ra[1], rb[1], k),
+      roundRect(ctx, mix(ra[0], rb[0], kx), mix(ra[1], rb[1], ky),
                 mix(ra[2], rb[2], k), mix(ra[3], rb[3], k), size * 0.26);
     }
   }
