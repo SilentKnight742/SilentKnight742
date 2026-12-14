@@ -21,7 +21,7 @@
       "slug": "swarmsearch",
       "name": "SwarmSearch",
       "icon": {"glyph": "drones", "bg": "#1f3a5f", "fg": "#ffd166"},
-      "short": "A drone swarm that ==searches for targets==",
+      "short": "A drone swarm that searches for targets",
       "kind": "Personal Project · Autonomy · 2026",
       "lead": "A team of simulated drones splits up a search area, flies it together, and takes over a teammate's unfinished route when one of them fails.",
       "body": [
@@ -41,7 +41,7 @@
       "slug": "conjury",
       "name": "Conjury",
       "icon": {"glyph": "nodes", "bg": "#fff1c7", "fg": "#8a5a00"},
-      "short": "A visual map ==of your code==",
+      "short": "A visual map of your code",
       "kind": "Personal Project · Developer tool · 2026",
       "lead": "A shared canvas where a coding agent maps out a piece of work, like a first contribution to a codebase, and builds only the parts you approve.",
       "body": [
