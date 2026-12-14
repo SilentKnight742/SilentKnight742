@@ -160,7 +160,6 @@ def render(c: dict) -> str:
 </head>
 <body>
 <nav class="pill" aria-label="Primary">
-  <a class="pill-name" href="#top">{e(c["name"])}</a>
   <a href="#projects">Projects</a>
   <a href="#experience">Experience</a>
   <a href="{e(c["contact_url"])}">Contact</a>
@@ -170,28 +169,21 @@ def render(c: dict) -> str:
 <header class="hero">
   <canvas class="hero-canvas" aria-hidden="true"></canvas>
   <div class="hero-inner">
-    <div class="actions center">
-      <a class="btn dark" href="{e(c["contact_url"])}">Let's chat</a>
-      <a class="btn light" href="#info">+ Information</a>
+    <div class="hero-stage" aria-hidden="true"></div>
+    <div class="hero-id">
+      <h1>{e(c["name"])}</h1>
+      <p class="tagline">{rich(c["tagline"])}</p>
+      <div class="chips">{chips}</div>
+      <div class="hero-links">
+        <div class="icons">{icons}</div>
+        <a class="btn dark" href="{e(c["contact_url"])}">Let's chat</a>
+      </div>
     </div>
   </div>
   <a class="scroll" href="#info">Scroll ↓</a>
 </header>
 
 <main class="sheet" id="info">
-  <section class="profile">
-    <div class="avatar">
-      <span>{e(c["initials"])}</span>
-      <img src="{e(c["avatar"])}" alt="{e(c["name"])}" width="132" height="132" onerror="this.remove()">
-    </div>
-    <div>
-      <h1>{e(c["name"])}</h1>
-      <p class="tagline">{rich(c["tagline"])}</p>
-      <div class="chips">{chips}</div>
-      <div class="icons">{icons}</div>
-    </div>
-  </section>
-
   <figure class="graph">
     <img src="https://ghchart.rshah.org/{CHART_COLOUR}/{user}" alt="GitHub contributions in the last year" loading="lazy" onerror="this.closest('figure').remove()">
     <figcaption class="mono small">GitHub contributions in the last year</figcaption>

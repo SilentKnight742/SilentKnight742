@@ -1,5 +1,5 @@
-/* Opening animation, green on black: a group of rounded squares in the middle
-   of the screen, in the style of a contribution graph, changes from one
+/* Opening animation, green on black: a group of small rounded squares inside
+   the .hero-stage box (beside or above the name), in the style of a contribution graph, changes from one
    picture into the next, in a loop. The light steps through the grid one
    cell at a time, sideways and then up or down. The page opens partway
    through a change, so a picture is already forming. Decorative only.
@@ -104,10 +104,12 @@
   var canvas = document.querySelector(".hero-canvas");
   if (!canvas || !canvas.getContext) return;
   var hero = canvas.parentElement;
+  var stage = hero.querySelector(".hero-stage");
   var ctx = canvas.getContext("2d");
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   var W, H, dpr, pitch, size, cols, rows, ox, oy, bg = null;
+  var sc0, sr0, scN, srN, scx, scy, sw;            // the stage, in grid cells and pixels
   var pictures = [], moves = [], squares = [], intro = null, introDone = false, index = 0, start0 = 0, running = false, visible = true, raf = 0;
 
   function roundRect(c, x, y, w, h, r) {
@@ -122,10 +124,10 @@
   // Sample a picture onto the grid. Each filled cell gets a rectangle inside
   // its square (full, or partly filled from the covered side) and a brightness.
   function render(shape) {
-    var areaC = Math.floor(cols * 0.86), areaR = Math.floor(rows * 0.52);
+    var areaC = scN, areaR = srN;
     var k = Math.min(areaC / shape.w, areaR / shape.h);
     var nc = Math.ceil(shape.w * k), nr = Math.ceil(shape.h * k);
-    var left = Math.floor((cols - nc) / 2), top = Math.floor(rows * 0.42 - nr / 2);
+    var left = sc0 + Math.floor((areaC - nc) / 2), top = sr0 + Math.floor((areaR - nr) / 2);
     var out = [], n = SAMPLES * SAMPLES;
     for (var r = 0; r < nr; r++)
       for (var c = 0; c < nc; c++) {
@@ -206,10 +208,19 @@
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    pitch = Math.max(13, Math.min(22, Math.min(W, H) / 36));
+    // Fit the pictures into the stage with small squares, about 34 across,
+    // so they stay well defined at the smaller size.
+    var hr = hero.getBoundingClientRect();
+    var st = stage ? stage.getBoundingClientRect() : { left: hr.left + W * 0.2, top: hr.top + H * 0.15, width: W * 0.6, height: H * 0.5 };
+    var sx = st.left - hr.left, sy = st.top - hr.top;
+    sw = Math.max(120, Math.min(st.width, st.height));
+    pitch = Math.max(7, Math.min(12, sw / 34));
     size = pitch * 0.84;
     cols = Math.floor(W / pitch); rows = Math.floor(H / pitch);
     ox = (W - cols * pitch) / 2; oy = (H - rows * pitch) / 2;
+    sc0 = Math.max(0, Math.round((sx - ox) / pitch)); sr0 = Math.max(0, Math.round((sy - oy) / pitch));
+    scN = Math.min(cols - sc0, Math.floor(st.width / pitch)); srN = Math.min(rows - sr0, Math.floor(st.height / pitch));
+    scx = sx + st.width / 2; scy = sy + st.height / 2;
     drawBackground();
     pictures = SHAPES.map(render);
     moves = pictures.map(function (p, i) { return plan(p, pictures[(i + 1) % pictures.length]); });
@@ -229,12 +240,11 @@
     for (var r = 0; r < rows; r++)
       for (var c = 0; c < cols; c++)
         roundRect(b, ox + c * pitch, oy + r * pitch, size, size, size * 0.26);
-    var cy = oy + rows * 0.42 * pitch;
-    var g = b.createRadialGradient(W / 2, cy, Math.min(W, H) * 0.25, W / 2, cy, Math.max(W, H) * 0.75);
+    var g = b.createRadialGradient(scx, scy, sw * 0.55, scx, scy, Math.max(W, H) * 0.8);
     g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.85)");
     b.fillStyle = g; b.fillRect(0, 0, W, H);
     // A soft green light behind the group.
-    var l = b.createRadialGradient(W / 2, cy, 0, W / 2, cy, rows * 0.45 * pitch);
+    var l = b.createRadialGradient(scx, scy, 0, scx, scy, sw * 0.8);
     l.addColorStop(0, "rgba(60, 220, 110, 0.10)"); l.addColorStop(1, "rgba(60, 220, 110, 0)");
     b.fillStyle = l; b.fillRect(0, 0, W, H);
   }
@@ -342,4 +352,6 @@
 
   setup(); lastW = W;
   begin();
+  // The name's web font can move the stage a little when it arrives; fit again.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { stop(); setup(); lastW = W; begin(); });
 })();
