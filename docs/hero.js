@@ -1,8 +1,8 @@
 /* Opening animation, green on black: a group of rounded squares in the middle
    of the screen, in the style of a contribution graph, changes from one
    picture into the next, in a loop. The light steps through the grid one
-   cell at a time, sideways and then up or down. On load the first picture
-   climbs up into place from a dim row below it. Decorative only.
+   cell at a time, sideways and then up or down. The page opens partway
+   through a change, so a picture is already forming. Decorative only.
 
    Each picture is drawn with simple geometry in its own box (w units wide,
    h tall). It is sampled finely inside every grid cell, so a square can be
@@ -96,6 +96,7 @@
 
   // ------------------------------------------------------------ settings
   var HOLD = 3000, MORPH = 2400;                // milliseconds
+  var INTRO_FROM = 0.3;                         // on load, how far into a rearrangement to start
   var SAMPLES = 6;                              // per side of a square, to measure how much is filled
   // Black and green. Index = brightness; 0 is the empty grid.
   var GREENS = [[11, 20, 14], [15, 46, 25], [26, 106, 53], [43, 176, 82], [92, 240, 132]];
@@ -213,21 +214,9 @@
     pictures = SHAPES.map(render);
     moves = pictures.map(function (p, i) { return plan(p, pictures[(i + 1) % pictures.length]); });
     squares = plan(pictures[index], pictures[index]);
-    if (!introDone) intro = scatter(pictures[0]);
-  }
-
-  // On load the first picture is not there yet: its squares wait in a dim row
-  // just under it and climb up through the grid, column by column, into place.
-  function scatter(p) {
-    var c0 = cols, c1 = 0, r0 = rows, r1 = 0;
-    p.forEach(function (q) { c0 = Math.min(c0, q.col); c1 = Math.max(c1, q.col); r0 = Math.min(r0, q.row); r1 = Math.max(r1, q.row); });
-    var base = Math.min(rows - 1, r1 + 2), spanR = Math.max(1, r1 - r0), spanC = Math.max(1, c1 - c0);
-    return p.map(function (q) {
-      return {
-        from: { col: q.col, row: base, x0: 0, y0: 0, w: 1, h: 1, level: 1 },
-        to: q, lag: 0.27 * (q.row - r0) / spanR + 0.08 * (q.col - c0) / spanC
-      };
-    });
+    // On load, start partway through the last picture rearranging into the
+    // first, so the page opens on a picture forming, the same way as in the loop.
+    if (!introDone) intro = moves[pictures.length - 1];
   }
 
   function drawBackground() {
@@ -308,7 +297,7 @@
     if (!start0) start0 = now;
     var t = now - start0;
     if (intro) {
-      if (t < MORPH) { squares = intro; draw(t / MORPH); raf = running ? requestAnimationFrame(frame) : 0; return; }
+      if (t < MORPH * (1 - INTRO_FROM)) { squares = intro; draw(INTRO_FROM + t / MORPH); raf = running ? requestAnimationFrame(frame) : 0; return; }
       intro = null; introDone = true; start0 = now; t = 0;
       squares = plan(pictures[index], pictures[index]);
     }
