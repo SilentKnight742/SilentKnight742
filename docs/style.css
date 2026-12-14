@@ -13,7 +13,7 @@
   --mark-ink: #111111;
   --slash: #e0a100;
   --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --col: 41rem;
   color-scheme: light;
 }
