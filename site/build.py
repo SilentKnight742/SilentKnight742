@@ -77,7 +77,7 @@ def label(text: str, aside: str = "") -> str:
 
 
 def project_row(p: dict) -> str:
-    badges = "".join(f'<span class="chip">{e(b)}</span>' for b in p["badges"])
+    badges = "".join(f'<span class="chip">{e(b)}</span>' for b in p.get("badges", []))
     return f"""<li><a class="row" href="#{e(p["slug"])}">
   {tile(p["icon"], 48)}
   <span class="row-text">
