@@ -1,7 +1,7 @@
 /* Opening animation, green on black: a group of rounded squares in the middle
-   of the screen, in the style of a contribution graph, rearranges itself,
-   sliding along the grid lines, from one picture into the next, in a loop.
-   Decorative only.
+   of the screen, in the style of a contribution graph, changes from one
+   picture into the next, in a loop. The light steps through the grid one
+   cell at a time, sideways and then up or down. Decorative only.
 
    Each picture is drawn with simple geometry in its own box (w units wide,
    h tall). It is sampled finely inside every grid cell, so a square can be
@@ -243,22 +243,49 @@
             Math.max(1, s.w * pitch - gap), Math.max(1, s.h * pitch - gap)];
   }
 
+  // Where a moving square is at progress u: it travels sideways first, then up
+  // or down, and always sits in a whole grid cell, so the light steps through
+  // the grid one cell at a time rather than floating over it.
+  function cellAt(s, u) {
+    var sideways = s.from.col !== s.to.col, upDown = s.from.row !== s.to.row;
+    var kx = !upDown ? ease(u) : ease(Math.min(1, u * 2));
+    var ky = !sideways ? ease(u) : ease(Math.max(0, u * 2 - 1));
+    return [Math.round(mix(s.from.col, s.to.col, kx)), Math.round(mix(s.from.row, s.to.row, ky))];
+  }
+
+  function fill(c, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+  }
+
   function draw(t) { // t: 0 = this picture, 1 = the next one
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(bg, 0, 0, W, H);
+    var r = size * 0.26;
     for (var i = 0; i < squares.length; i++) {
       var s = squares[i];
-      var u = Math.max(0, Math.min(1, (t - s.lag) / 0.65)), k = ease(u);
-      var ra = box(s.from), rb = box(s.to), ca = GREENS[s.from.level], cb = GREENS[s.to.level];
-      // Slide along the grid: sideways first, then up or down.
-      var sideways = s.from.col !== s.to.col, upDown = s.from.row !== s.to.row;
-      var kx = !upDown ? k : ease(Math.min(1, u * 2));
-      var ky = !sideways ? k : ease(Math.max(0, u * 2 - 1));
-      ctx.fillStyle = "rgb(" + Math.round(mix(ca[0], cb[0], k)) + "," +
-        Math.round(mix(ca[1], cb[1], k)) + "," + Math.round(mix(ca[2], cb[2], k)) + ")";
-      roundRect(ctx, mix(ra[0], rb[0], kx), mix(ra[1], rb[1], ky),
-                mix(ra[2], rb[2], k), mix(ra[3], rb[3], k), size * 0.26);
+      var u = Math.max(0, Math.min(1, (t - s.lag) / 0.65));
+      if (u <= 0 || u >= 1) {                       // resting: its own (maybe partly filled) shape
+        var q = u <= 0 ? s.from : s.to, rq = box(q);
+        fill(GREENS[q.level], 1);
+        roundRect(ctx, rq[0], rq[1], rq[2], rq[3], r);
+        continue;
+      }
+      var ca = GREENS[s.from.level], cb = GREENS[s.to.level], k = ease(u);
+      var c = [mix(ca[0], cb[0], k), mix(ca[1], cb[1], k), mix(ca[2], cb[2], k)];
+      var here = cellAt(s, u);
+      // A short fading trail in the cells it has just left.
+      var tail = [[0.06, 0.4], [0.12, 0.18]];
+      for (var j = 0; j < tail.length; j++) {
+        var back = cellAt(s, Math.max(0, u - tail[j][0]));
+        if (back[0] === here[0] && back[1] === here[1]) continue;
+        fill(c, tail[j][1]);
+        roundRect(ctx, ox + back[0] * pitch, oy + back[1] * pitch, size, size, r);
+      }
+      fill(c, 1);
+      roundRect(ctx, ox + here[0] * pitch, oy + here[1] * pitch, size, size, r);
     }
+    ctx.globalAlpha = 1;
   }
 
   function frame(now) {
