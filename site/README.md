@@ -1,9 +1,10 @@
 # Portfolio site
 
 The portfolio page is plain HTML and CSS, served by GitHub Pages from `docs/`.
-It needs no JavaScript: each project opens as its own page at `#<slug>`.
+Projects need no JavaScript: each one opens as its own page at `#<slug>`. The only
+script is the opening animation in `docs/hero.js`.
 
-- `site/content.json` holds all the text: the hero line under the squares, profile, projects,
+- `site/content.json` holds all the text: profile, projects,
   experience, earlier work and interests. Wrap words in `==double equals==` to
   highlight them.
 - `site/build.py` turns that file into `docs/index.html` (Python standard library only).
@@ -21,6 +22,6 @@ was not rebuilt after a content change.
 To add a project, copy one entry in the `projects` list, give it a new `slug`,
 and pick an icon `glyph` from the list in `site/build.py`.
 
-The hero is a decorative grid in the style of a GitHub contribution graph, not
-real data. It draws `initials` from content.json; `build.py` has square-font
-glyphs for A and C in `LETTERS`, so add a 5x7 glyph there to change them.
+The opening is `docs/hero.js`: green squares in the style of a contribution
+graph (not real data) that gather into simple pictures in a loop. To add or
+change a picture, edit the bitmaps in `SHAPES` there ('#' is a square).

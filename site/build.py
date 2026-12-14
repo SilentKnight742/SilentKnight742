@@ -113,41 +113,6 @@ def project_page(p: dict) -> str:
 </article>"""
 
 
-# ---------------------------------------------------------------- hero squares
-# A decorative grid in the style of a GitHub contribution graph. It is not real
-# data: squares light up in a wave and settle into the initials.
-
-LETTERS = {
-    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "C": [".####", "#....", "#....", "#....", "#....", "#....", ".####"],
-}
-GRID_COLS = 25
-
-
-def squares(initials: str) -> str:
-    rows = ["" for _ in range(7)]
-    for i, ch in enumerate(initials.upper()):
-        if ch not in LETTERS:
-            raise SystemExit(f"No square-font glyph for {ch!r}; add it to LETTERS in build.py")
-        for r in range(7):
-            rows[r] += ("." if i else "") + LETTERS[ch][r]
-    width = len(rows[0])
-    left = (GRID_COLS - width) // 2
-    cells = []
-    seed = 7
-    for col in range(GRID_COLS):  # column-major, like GitHub's weeks
-        for r in range(7):
-            seed = (seed * 1103515245 + 12345) % 2**31
-            peak = 1 + seed % 3
-            on = 0 <= col - left < width and rows[r][col - left] == "#"
-            delay = col * 55 + r * 35
-            cls = "on" if on else f"p{peak}"
-            cells.append(f'<i class="{cls}" style="--d:{delay}ms"></i>')
-    label = f"The initials {initials} drawn in green squares"
-    return (f'<div class="squares" role="img" aria-label="{e(label)}">'
-            + "".join(cells) + "</div>")
-
-
 def render(c: dict) -> str:
     chips = "".join(f'<span class="chip">{e(x)}</span>' for x in c["chips"])
     icons = "".join(
@@ -197,9 +162,8 @@ def render(c: dict) -> str:
 
 <div class="home" id="top">
 <header class="hero">
+  <canvas class="hero-canvas" aria-hidden="true"></canvas>
   <div class="hero-inner">
-    {squares(c["initials"])}
-    <p class="hero-line"><span class="prompt">$</span> {e(c["hero_line"])}<span class="cursor" aria-hidden="true"></span></p>
     <div class="actions center">
       <a class="btn dark" href="{e(c["contact_url"])}">Let's chat</a>
       <a class="btn light" href="#info">+ Information</a>
@@ -259,6 +223,7 @@ def render(c: dict) -> str:
 </div>
 
 {pages}
+<script src="hero.js" defer></script>
 </body>
 </html>
 """
