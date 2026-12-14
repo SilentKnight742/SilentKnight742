@@ -9,7 +9,6 @@
 
   "tagline": "I build AI systems that have to work in the real world",
   "bio": "Engineer by day, ==storyteller by night.== I like projects where software meets something physical, like ==drones, maps and weather.==",
-  "where": "Applied AI Engineer. Based in Pune, India.",
   "chips": ["Python", "FastAPI", "LLMs", "RAG", "Agents", "ArduPilot", "Azure"],
   "links": [
     {"label": "GitHub", "icon": "github", "url": "https://github.com/SilentKnight742"},

@@ -1,7 +1,8 @@
 /* Opening animation, green on black: a group of rounded squares in the middle
    of the screen, in the style of a contribution graph, changes from one
    picture into the next, in a loop. The light steps through the grid one
-   cell at a time, sideways and then up or down. Decorative only.
+   cell at a time, sideways and then up or down. On load the first picture
+   climbs up into place from a dim row below it. Decorative only.
 
    Each picture is drawn with simple geometry in its own box (w units wide,
    h tall). It is sampled finely inside every grid cell, so a square can be
@@ -106,7 +107,7 @@
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   var W, H, dpr, pitch, size, cols, rows, ox, oy, bg = null;
-  var pictures = [], moves = [], squares = [], index = 0, start0 = 0, running = false, visible = true, raf = 0;
+  var pictures = [], moves = [], squares = [], intro = null, introDone = false, index = 0, start0 = 0, running = false, visible = true, raf = 0;
 
   function roundRect(c, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
@@ -212,6 +213,21 @@
     pictures = SHAPES.map(render);
     moves = pictures.map(function (p, i) { return plan(p, pictures[(i + 1) % pictures.length]); });
     squares = plan(pictures[index], pictures[index]);
+    if (!introDone) intro = scatter(pictures[0]);
+  }
+
+  // On load the first picture is not there yet: its squares wait in a dim row
+  // just under it and climb up through the grid, column by column, into place.
+  function scatter(p) {
+    var c0 = cols, c1 = 0, r0 = rows, r1 = 0;
+    p.forEach(function (q) { c0 = Math.min(c0, q.col); c1 = Math.max(c1, q.col); r0 = Math.min(r0, q.row); r1 = Math.max(r1, q.row); });
+    var base = Math.min(rows - 1, r1 + 2), spanR = Math.max(1, r1 - r0), spanC = Math.max(1, c1 - c0);
+    return p.map(function (q) {
+      return {
+        from: { col: q.col, row: base, x0: 0, y0: 0, w: 1, h: 1, level: 1 },
+        to: q, lag: 0.27 * (q.row - r0) / spanR + 0.08 * (q.col - c0) / spanC
+      };
+    });
   }
 
   function drawBackground() {
@@ -291,6 +307,11 @@
   function frame(now) {
     if (!start0) start0 = now;
     var t = now - start0;
+    if (intro) {
+      if (t < MORPH) { squares = intro; draw(t / MORPH); raf = running ? requestAnimationFrame(frame) : 0; return; }
+      intro = null; introDone = true; start0 = now; t = 0;
+      squares = plan(pictures[index], pictures[index]);
+    }
     if (t >= HOLD + MORPH) {
       start0 = now; t = 0;
       index = (index + 1) % pictures.length;
@@ -306,10 +327,10 @@
   }
 
   function begin() {
-    if (still.matches) { stop(); squares = plan(pictures[index], pictures[index]); draw(1); return; }
+    if (still.matches) { stop(); intro = null; introDone = true; squares = plan(pictures[index], pictures[index]); draw(1); return; }
     if (running || !visible || document.hidden) return;
     running = true; start0 = 0;
-    squares = plan(pictures[index], pictures[index]);
+    squares = intro || plan(pictures[index], pictures[index]);
     raf = requestAnimationFrame(frame);
   }
   function stop() { running = false; cancelAnimationFrame(raf); }

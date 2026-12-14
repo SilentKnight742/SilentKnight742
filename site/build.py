@@ -182,7 +182,6 @@ def render(c: dict) -> str:
       <h1>{e(c["name"])}</h1>
       <p class="tagline">{rich(c["tagline"])}</p>
       <p class="bio">{rich(c["bio"])}</p>
-      <p class="mono">{e(c["where"])}</p>
       <div class="chips">{chips}</div>
       <div class="icons">{icons}</div>
     </div>
