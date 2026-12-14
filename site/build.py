@@ -215,7 +215,7 @@ def render(c: dict) -> str:
   </section>
 
   <section aria-label="Beyond code">
-    {label("Beyond code")}
+    {label("Hobbies")}
     <ul class="lines">{extras}</ul>
   </section>
 
