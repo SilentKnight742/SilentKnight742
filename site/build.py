@@ -183,7 +183,7 @@ def render(c: dict) -> str:
 
 <main class="sheet" id="info">
   <section id="projects" aria-label="Projects">
-    {label("Things I've built")}
+    {label("Things I've built", c.get("projects_aside", ""))}
     <ul class="rows">
 {rows}
     </ul>

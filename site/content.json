@@ -14,6 +14,7 @@
     {"label": "Resume", "icon": "file", "url": "https://github.com/SilentKnight742/SilentKnight742/blob/main/Apoorv_Chitnis_Resume.pdf"}
   ],
 
+  "projects_aside": "Independent projects · Jul 2025 – Present",
   "projects": [
     {
       "slug": "swarmsearch",
@@ -56,7 +57,6 @@
   ],
 
   "experience": [
-    {"title": "Independent projects", "dates": "Jul 2025 – Present", "line": "Applied AI and autonomy projects · Pune"},
     {"title": "MSCI", "dates": "Sep 2024 – Jun 2025", "line": "Analyst · Python data validation for a 50M+ record Oracle to Azure Databricks migration"},
     {"title": "MIT World Peace University", "dates": "2020 – 2024", "line": "B.Tech, Computer Science and Engineering · CGPA 9.1"}
   ],
